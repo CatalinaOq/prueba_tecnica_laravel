@@ -2,104 +2,78 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Entidad;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 
 class EntidadController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    
+    //Listar todas las entidades.
+
     public function index()
     {
-        $entidades = Entidad::all();
-        return response()->json($entidades, Response::HTTP_OK);
+        return response()->json(Entidad::all());
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
+
+    //Crear una nueva entidad.
+
     public function store(Request $request)
     {
-        $validatedData = $request->validate([
-            
-            'nombre' => 'required|string|max:191',
-            'nit' => 'required|string|max:191',
-            'direccion' => 'nullable|string|max:191',
-            'telefono' => 'nullable|string|max:191',
-            'email' => 'nullable|email|max:191',
+        $validated = $request->validate([
+            'nit'       => 'required|string|max:10|unique:entidades,nit',
+            'nombre'    => 'required|string|max:255',
+            'direccion' => 'required|string|max:255',
+            'telefono'  => 'required|string|max:100',
         ]);
 
-        $entidad = Entidad::create($validatedData);
-        return response()->json($entidad, Response::HTTP_CREATED);
-        
+        $entidad = Entidad::create($validated);
+
+        return response()->json([
+            'message'  => 'Entidad creada correctamente.',
+            'entidad'  => $entidad,
+        ], 201);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+
+    //Mostrar una entidad específica.
+
     public function show($id)
     {
-        $entidad = Entidad::find($id);
-
-        if (!$entidad) {
-            return response()->json(['error' => 'Entidad no encontrada'], Response::HTTP_NOT_FOUND);
-        }
-
-        return response()->json($entidad, Response::HTTP_OK);
+        return response()->json(Entidad::findOrFail($id));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+    //Actualizar una entidad existente.
+
     public function update(Request $request, $id)
     {
-        $entidad = Entidad::find($id);
+        $entidad = Entidad::findOrFail($id);
 
-        if (!$entidad) {
-            return response()->json(['error' => 'Entidad no encontrada'], Response::HTTP_NOT_FOUND);
-        }
-
-        $validatedData = $request->validate([
-            'nombre' => 'sometimes|required|string|max:255',
-            'direccion' => 'nullable|string|max:255',
-            'telefono' => 'nullable|string|max:15',
-            'email' => 'nullable|email|max:255',
+        $validated = $request->validate([
+            'nit'       => 'required|string|max:10|unique:entidades,nit,' . $entidad->id,
+            'nombre'    => 'required|string|max:255',
+            'direccion' => 'required|string|max:255',
+            'telefono'  => 'required|string|max:100',
         ]);
 
-        $entidad->update($validatedData);
-        return response()->json($entidad, Response::HTTP_OK);
+        $entidad->update($validated);
+
+        return response()->json([
+            'message'  => 'Entidad actualizada correctamente.',
+            'entidad'  => $entidad,
+        ]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+
+    //Eliminar una entidad.
+
     public function destroy($id)
     {
-        $entidad = Entidad::find($id);
-
-        if (!$entidad) {
-            return response()->json(['error' => 'Entidad no encontrada'], Response::HTTP_NOT_FOUND);
-        }
-
+        $entidad = Entidad::findOrFail($id);
         $entidad->delete();
-        return response()->json(['message' => 'Entidad eliminada correctamente'], Response::HTTP_OK);
+
+        return response()->json([
+            'message' => 'Entidad eliminada correctamente.',
+        ]);
     }
 }
